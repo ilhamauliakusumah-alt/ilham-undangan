@@ -1,0 +1,6 @@
+{
+  "name": "Undangan Ilham & Nazwa",
+  "description": "Undangan pernikahan digital bergaya simpel minimalis untuk Ilham Aulia Kusumah dan Nazwa Putri Amelia.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

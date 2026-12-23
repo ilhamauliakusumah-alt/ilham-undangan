@@ -1,0 +1,147 @@
+{
+  "entities": {
+    "Wish": {
+      "title": "Wish",
+      "description": "Public guest RSVP confirmation and wedding wish (non-PII).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Guest display name."
+        },
+        "attendance": {
+          "type": "string",
+          "enum": ["hadir", "tidak_hadir"],
+          "description": "RSVP attendance status."
+        },
+        "guestCount": {
+          "type": "integer",
+          "description": "Number of attending guests (1-5 when hadir, 0 when tidak_hadir)."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 400,
+          "description": "Wedding wish and prayer."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when wish was submitted."
+        }
+      },
+      "required": ["name", "attendance", "guestCount", "message", "createdAt"]
+    },
+    "Guest": {
+      "title": "Guest",
+      "description": "Private invited guest record managed exclusively by the couple admin.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin UID who created this guest entry."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Invited guest name used for personalized ?to= links."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional private note (e.g., family side, group)."
+        },
+        "inviteSent": {
+          "type": "boolean",
+          "description": "Whether the invitation link has been sent."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on last update."
+        }
+      },
+      "required": ["ownerId", "name", "note", "inviteSent", "createdAt", "updatedAt"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Marker document identifying authorized wedding invitation administrators.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Verified administrator email address."
+        }
+      },
+      "required": ["email"]
+    },
+    "WeddingSettings": {
+      "title": "WeddingSettings",
+      "description": "Publicly readable wedding event schedule settings editable exclusively by verified admins.",
+      "type": "object",
+      "properties": {
+        "eventDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "Event date in YYYY-MM-DD format."
+        },
+        "startTime": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+          "description": "Event start time in 24-hour HH:MM WIB format."
+        },
+        "endTime": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+          "description": "Event end time in 24-hour HH:MM WIB format."
+        },
+        "untilDone": {
+          "type": "boolean",
+          "description": "When true, displays event end time as Selesai."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last schedule update."
+        }
+      },
+      "required": ["eventDate", "startTime", "endTime", "untilDone", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/wishes/{wishId}": {
+      "schema": { "$ref": "#/entities/Wish" },
+      "description": "Public RSVP and wishes submitted by wedding guests; deletions restricted to admins."
+    },
+    "/guests/{guestId}": {
+      "schema": { "$ref": "#/entities/Guest" },
+      "description": "Private guest list and personalized link tracker accessible only to admins."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Read-only self lookup for additional admin UIDs."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/WeddingSettings" },
+      "description": "Publicly readable wedding event schedule configuration; writes restricted to verified admins."
+    }
+  }
+}
